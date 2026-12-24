@@ -58,4 +58,12 @@ if ($databaseConnection === 'sqlite' && ($databasePath === '' || ! is_writable(d
     }
 }
 
-require __DIR__.'/../public/index.php';
+try {
+    require __DIR__.'/../public/index.php';
+} catch (\Throwable $e) {
+    echo '<pre style="padding:20px;background:#111;color:#fff;white-space:pre-wrap;">';
+    echo "ERROR: " . $e->getMessage() . "\n\n";
+    echo "FILE: " . $e->getFile() . " (line " . $e->getLine() . ")\n\n";
+    echo $e->getTraceAsString();
+    echo '</pre>';
+}
