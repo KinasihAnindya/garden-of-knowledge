@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 ini_set('display_errors', '1');
@@ -30,8 +31,8 @@ $vercelDefaults = [
     'LOG_CHANNEL' => 'stderr',
 ];
 
-foreach ($vercelDefaults as $key => $value) { 
-$current = getenv($key);
+foreach ($vercelDefaults as $key => $value) {
+    $current = getenv($key);
 
     if ($current === false || $current === '') {
         putenv($key.'='.$value);
@@ -41,9 +42,24 @@ $current = getenv($key);
 }
 putenv('APP_DEBUG=true');
 $_ENV['APP_DEBUG'] = 'true';
-$_SERVER['APP_DEBUG'] = 'true';   
+$_SERVER['APP_DEBUG'] = 'true';
 
 $databaseConnection = getenv('DB_CONNECTION') ?: 'sqlite';
+$databaseHost = getenv('DB_HOST') ?: '';
+
+if (in_array($databaseConnection, ['mysql', 'mariadb'], true)
+    && ! in_array($databaseHost, ['', '127.0.0.1', 'localhost'], true)
+    && (getenv('MYSQL_ATTR_SSL_CA') === false || getenv('MYSQL_ATTR_SSL_CA') === '')
+) {
+    foreach (['/etc/ssl/certs/ca-certificates.crt', '/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/cert.pem'] as $caPath) {
+        if (file_exists($caPath)) {
+            putenv('MYSQL_ATTR_SSL_CA='.$caPath);
+            $_ENV['MYSQL_ATTR_SSL_CA'] = $caPath;
+            $_SERVER['MYSQL_ATTR_SSL_CA'] = $caPath;
+            break;
+        }
+    }
+}
 $databasePath = getenv('DB_DATABASE') ?: '';
 
 if ($databaseConnection === 'sqlite' && ($databasePath === '' || ! is_writable(dirname($databasePath)))) {
@@ -63,10 +79,10 @@ if ($databaseConnection === 'sqlite' && ($databasePath === '' || ! is_writable(d
 
 try {
     require __DIR__.'/../public/index.php';
-} catch (\Throwable $e) {
+} catch (Throwable $e) {
     echo '<pre style="padding:20px;background:#111;color:#fff;white-space:pre-wrap;">';
-    echo "ERROR: " . $e->getMessage() . "\n\n";
-    echo "FILE: " . $e->getFile() . " (line " . $e->getLine() . ")\n\n";
+    echo 'ERROR: '.$e->getMessage()."\n\n";
+    echo 'FILE: '.$e->getFile().' (line '.$e->getLine().")\n\n";
     echo $e->getTraceAsString();
     echo '</pre>';
 }
