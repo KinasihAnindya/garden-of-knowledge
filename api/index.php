@@ -30,8 +30,8 @@ $vercelDefaults = [
     'LOG_CHANNEL' => 'stderr',
 ];
 
-foreach ($vercelDefaults as $key => $value) {
-    $current = getenv($key);
+foreach ($vercelDefaults as $key => $value) { 
+$current = getenv($key);
 
     if ($current === false || $current === '') {
         putenv($key.'='.$value);
@@ -39,6 +39,9 @@ foreach ($vercelDefaults as $key => $value) {
         $_SERVER[$key] = $value;
     }
 }
+putenv('APP_DEBUG=true');
+$_ENV['APP_DEBUG'] = 'true';
+$_SERVER['APP_DEBUG'] = 'true';   
 
 $databaseConnection = getenv('DB_CONNECTION') ?: 'sqlite';
 $databasePath = getenv('DB_DATABASE') ?: '';
