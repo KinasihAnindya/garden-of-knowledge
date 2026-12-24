@@ -1,0 +1,14 @@
+/vendor
+/node_modules
+.env
+.env.*
+!.env.example
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/public/hot
+/public/storage
+.git
+tests
+database/*.sql
