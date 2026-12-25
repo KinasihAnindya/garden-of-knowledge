@@ -1,1 +1,1 @@
-//
+import './image-cropper';

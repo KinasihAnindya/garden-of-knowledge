@@ -84,7 +84,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <label for="photo" class="text-[13px] font-semibold text-text-primary">Unggah file foto</label>
-                    <input id="photo" name="photo" type="file" accept="image/*" class="w-full cursor-pointer rounded-[8px] border border-border-strong bg-surface px-3 py-2 text-[14px] text-text-secondary file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-soft file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-brand hover:file:bg-brand hover:file:text-white">
+                    <input id="photo" name="photo" type="file" accept="image/*" data-image-cropper data-crop-aspect="16:9" data-crop-max-width="800" data-crop-existing="{{ $contributor->photo_url }}" class="w-full cursor-pointer rounded-[8px] border border-border-strong bg-surface px-3 py-2 text-[14px] text-text-secondary file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-soft file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-brand hover:file:bg-brand hover:file:text-white">
                     <p class="text-[12px] text-text-secondary">Format JPG, PNG, atau WebP (maks. 4 MB).</p>
                     @error('photo')<p class="text-[12px] font-semibold text-error">{{ $message }}</p>@enderror
                 </div>
