@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
+$isDebug = filter_var(getenv('APP_DEBUG') ?: ($_ENV['APP_DEBUG'] ?? 'false'), FILTER_VALIDATE_BOOL);
+ini_set('display_errors', $isDebug ? '1' : '0');
+error_reporting($isDebug ? E_ALL : 0);
 
 $tmpDirectories = [
     '/tmp/storage/framework/views',
@@ -19,6 +20,7 @@ foreach ($tmpDirectories as $directory) {
 }
 
 $vercelDefaults = [
+    'APP_DEBUG' => 'false',
     'APP_CONFIG_CACHE' => '/tmp/config.php',
     'APP_EVENTS_CACHE' => '/tmp/events.php',
     'APP_PACKAGES_CACHE' => '/tmp/packages.php',
@@ -40,9 +42,6 @@ foreach ($vercelDefaults as $key => $value) {
         $_SERVER[$key] = $value;
     }
 }
-putenv('APP_DEBUG=true');
-$_ENV['APP_DEBUG'] = 'true';
-$_SERVER['APP_DEBUG'] = 'true';
 
 $databaseConnection = getenv('DB_CONNECTION') ?: 'sqlite';
 $databaseHost = getenv('DB_HOST') ?: '';
@@ -80,9 +79,15 @@ if ($databaseConnection === 'sqlite' && ($databasePath === '' || ! is_writable(d
 try {
     require __DIR__.'/../public/index.php';
 } catch (Throwable $e) {
-    echo '<pre style="padding:20px;background:#111;color:#fff;white-space:pre-wrap;">';
-    echo 'ERROR: '.$e->getMessage()."\n\n";
-    echo 'FILE: '.$e->getFile().' (line '.$e->getLine().")\n\n";
-    echo $e->getTraceAsString();
-    echo '</pre>';
+    http_response_code(500);
+
+    if ($isDebug) {
+        echo '<pre style="padding:20px;background:#111;color:#fff;white-space:pre-wrap;">';
+        echo 'ERROR: '.$e->getMessage()."\n\n";
+        echo 'FILE: '.$e->getFile().' (line '.$e->getLine().")\n\n";
+        echo $e->getTraceAsString();
+        echo '</pre>';
+    } else {
+        echo '500 | Terjadi kesalahan pada server.';
+    }
 }
