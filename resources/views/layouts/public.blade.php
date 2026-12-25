@@ -74,7 +74,6 @@
         <div class="mx-auto flex w-full max-w-[1152px] flex-col gap-6 px-6 py-8 md:min-h-[136px] md:flex-row md:items-center md:justify-between md:py-5 xl:px-0">
             <div class="flex flex-col gap-2 max-w-[440px]">
                 <p class="text-[20px] font-semibold leading-[28px]">Garden of Knowledge</p>
-                <p class="text-[14px] font-normal leading-[22px] text-white/95">Komunitas literasi berbasis taman baca.</p>
                 <p class="text-[14px] font-normal leading-[22px] text-white/90">Perum Rengganis 2, Blok N-18, Kabupaten Jember</p>
             </div>
 
