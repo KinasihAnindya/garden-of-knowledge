@@ -268,6 +268,46 @@ class AdminPanelTest extends TestCase
             ->assertSessionHasErrors('banner_image');
     }
 
+    public function test_admin_can_edit_about_page_texts_and_vision_mission(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.about.update'), [
+                'about_page_title' => 'Tentang Komunitas Kami',
+                'about_page_subtitle' => 'Ruang baca terbuka untuk semua usia.',
+                'about_banner_heading' => 'Membaca Bersama, Tumbuh Bersama.',
+                'about_banner_subtitle' => 'Hadir setiap akhir pekan untuk anak-anak sekitar.',
+                'about_direction_title' => 'Tujuan Kami',
+                'about_vision_title' => 'Visi Utama',
+                'about_vision_body' => 'Mewujudkan generasi gemar membaca.',
+                'about_mission_title' => 'Misi Utama',
+                'about_mission_body' => 'Menyediakan buku berkualitas secara gratis.',
+                'about_founders_title' => 'Para Pendiri',
+                'about_founders_subtitle' => 'Inisiator ruang belajar ini.',
+                'about_visit_title' => 'Datang Berkunjung',
+                'about_visit_subtitle' => 'Cek jadwal buka taman baca kami.',
+            ])
+            ->assertRedirect(route('admin.about.edit'))
+            ->assertSessionHas('status', 'Konten halaman Tentang Kami berhasil diperbarui.');
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Tentang Komunitas Kami')
+            ->assertSee('Ruang baca terbuka untuk semua usia.')
+            ->assertSee('Membaca Bersama, Tumbuh Bersama.')
+            ->assertSee('Hadir setiap akhir pekan untuk anak-anak sekitar.')
+            ->assertSee('Tujuan Kami')
+            ->assertSee('Visi Utama')
+            ->assertSee('Mewujudkan generasi gemar membaca.')
+            ->assertSee('Misi Utama')
+            ->assertSee('Menyediakan buku berkualitas secara gratis.')
+            ->assertSee('Para Pendiri')
+            ->assertSee('Inisiator ruang belajar ini.')
+            ->assertSee('Datang Berkunjung')
+            ->assertSee('Cek jadwal buka taman baca kami.');
+    }
+
     public function test_admin_can_update_programs_page_content_and_cover_image(): void
     {
         $admin = User::factory()->create();

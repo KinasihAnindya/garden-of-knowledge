@@ -3,13 +3,14 @@
 @section('title', 'Tentang Kami · Garden of Knowledge')
 
 @section('content')
+    @use('App\Models\SiteSetting')
     <div class="mx-auto flex w-full max-w-[1152px] flex-col gap-8 px-6 py-8 xl:px-0">
         <section class="flex flex-col gap-2">
             <h1 class="text-[28px] sm:text-[32px] font-bold leading-[36px] sm:leading-[40px] text-brand">
-                Tentang Garden of Knowledge
+                {{ $aboutContent[SiteSetting::ABOUT_PAGE_TITLE] }}
             </h1>
             <p class="text-[16px] font-normal leading-[24px] text-text-secondary">
-                Komunitas literasi berbasis taman baca yang tumbuh bersama masyarakat.
+                {{ $aboutContent[SiteSetting::ABOUT_PAGE_SUBTITLE] }}
             </p>
         </section>
 
@@ -17,36 +18,36 @@
             <section class="overflow-hidden rounded-[12px] bg-brand-soft">
                 <img
                     src="{{ $aboutBannerUrl }}"
-                    alt="Ruang kecil untuk mimpi yang besar. Garden of Knowledge."
+                    alt="{{ $aboutContent[SiteSetting::ABOUT_BANNER_HEADING] }}"
                     class="block max-h-[420px] w-full object-cover object-center"
                 >
             </section>
         @else
             <section class="flex min-h-[208px] flex-col items-center justify-center gap-3 rounded-[12px] bg-brand-soft px-8 py-12 text-center">
                 <h2 class="text-[20px] font-semibold leading-[28px] text-brand">
-                    Ruang kecil untuk mimpi yang besar.
+                    {{ $aboutContent[SiteSetting::ABOUT_BANNER_HEADING] }}
                 </h2>
                 <p class="max-w-[760px] text-[14px] font-normal leading-[22px] text-text-primary">
-                    Kami menghadirkan ruang belajar yang inklusif, menyenangkan, dan dekat dengan kehidupan sehari-hari.
+                    {{ $aboutContent[SiteSetting::ABOUT_BANNER_SUBTITLE] }}
                 </p>
             </section>
         @endif
 
         <section class="flex flex-col gap-3">
             <h2 class="text-[20px] font-semibold leading-[28px] text-brand">
-                Arah kami
+                {{ $aboutContent[SiteSetting::ABOUT_DIRECTION_TITLE] }}
             </h2>
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div class="flex flex-col gap-2 rounded-[12px] border border-border-default bg-surface p-4">
-                    <h3 class="text-[20px] font-semibold leading-[28px] text-brand">Visi</h3>
+                    <h3 class="text-[20px] font-semibold leading-[28px] text-brand">{{ $aboutContent[SiteSetting::ABOUT_VISION_TITLE] }}</h3>
                     <p class="text-[14px] font-normal leading-[22px] text-text-secondary">
-                        Menumbuhkan budaya literasi dan pembelajaran sepanjang hayat.
+                        {{ $aboutContent[SiteSetting::ABOUT_VISION_BODY] }}
                     </p>
                 </div>
                 <div class="flex flex-col gap-2 rounded-[12px] border border-border-default bg-surface p-4">
-                    <h3 class="text-[20px] font-semibold leading-[28px] text-brand">Misi</h3>
+                    <h3 class="text-[20px] font-semibold leading-[28px] text-brand">{{ $aboutContent[SiteSetting::ABOUT_MISSION_TITLE] }}</h3>
                     <p class="text-[14px] font-normal leading-[22px] text-text-secondary">
-                        Membuka akses belajar, membangun komunitas, dan merawat rasa ingin tahu.
+                        {{ $aboutContent[SiteSetting::ABOUT_MISSION_BODY] }}
                     </p>
                 </div>
             </div>
@@ -54,10 +55,10 @@
 
         <section class="flex flex-col gap-3 pb-4">
             <h2 class="text-[20px] font-semibold leading-[28px] text-brand">
-                The Founders
+                {{ $aboutContent[SiteSetting::ABOUT_FOUNDERS_TITLE] }}
             </h2>
             <p class="text-[14px] font-normal leading-[22px] text-text-secondary">
-                Tiga pendiri dengan semangat kolaborasi dan pendidikan.
+                {{ $aboutContent[SiteSetting::ABOUT_FOUNDERS_SUBTITLE] }}
             </p>
 
             <div class="mt-1 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -96,10 +97,10 @@
         <section class="flex flex-col items-start justify-between gap-4 rounded-[12px] bg-brand-soft px-6 py-6 sm:flex-row sm:items-center sm:px-8">
             <div class="flex flex-col gap-1">
                 <h2 class="text-[20px] font-semibold leading-[28px] text-brand">
-                    Informasi Kunjungan
+                    {{ $aboutContent[SiteSetting::ABOUT_VISIT_TITLE] }}
                 </h2>
                 <p class="text-[14px] font-normal leading-[22px] text-text-secondary">
-                    Lihat lokasi, jam kunjungan, peta, dan ketentuan peminjaman buku.
+                    {{ $aboutContent[SiteSetting::ABOUT_VISIT_SUBTITLE] }}
                 </p>
             </div>
             <a

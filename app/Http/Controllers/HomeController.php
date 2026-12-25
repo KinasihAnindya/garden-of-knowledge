@@ -43,6 +43,7 @@ class HomeController extends Controller
         return view('about', [
             'founders' => $founders,
             'aboutBannerUrl' => SiteSetting::getValue(SiteSetting::ABOUT_BANNER_IMAGE_URL),
+            'aboutContent' => SiteSetting::aboutContent(),
         ]);
     }
 
