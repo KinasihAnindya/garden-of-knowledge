@@ -366,4 +366,28 @@ class AdminPanelTest extends TestCase
 
         $this->assertNull($program->fresh()->image_url);
     }
+
+    public function test_article_content_renders_headings_bold_and_escapes_html(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('admin.articles.store'), [
+            'title' => 'Mengulas Buku Anak',
+            'topic' => 'Literasi',
+            'content' => "# Judul Bagian\n\n## Subjudul Penting\nParagraf dengan **teks tebal** dan <script>alert(1)</script>.",
+            'author_name' => 'Kak Lia',
+            'reading_time_minutes' => 4,
+            'cover_tone' => 'sage',
+            'is_published' => '1',
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $article = Article::query()->where('title', 'Mengulas Buku Anak')->firstOrFail();
+
+        $this->get(route('articles.show', $article))
+            ->assertOk()
+            ->assertSee('<h1>Judul Bagian</h1>', false)
+            ->assertSee('<h2>Subjudul Penting</h2>', false)
+            ->assertSee('<strong>teks tebal</strong>', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
 }

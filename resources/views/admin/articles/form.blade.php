@@ -146,10 +146,14 @@
                 <textarea
                     id="content"
                     name="content"
-                    rows="8"
+                    rows="10"
                     required
+                    data-rich-editor
                     class="rounded-[8px] border border-border-strong p-4 text-[16px] focus:border-brand focus:outline-none"
                 >{{ old('content', $article->content) }}</textarea>
+                <p class="text-[12px] text-text-secondary">
+                    Gunakan tombol <strong>H1 / H2 / H3</strong> untuk subjudul, <strong>B</strong> untuk tebal, atau pisahkan paragraf dengan Enter.
+                </p>
                 @error('content')<p class="text-[12px] font-semibold text-error">{{ $message }}</p>@enderror
             </div>
 

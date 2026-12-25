@@ -40,10 +40,8 @@
             @endif
         </div>
 
-        <div class="flex flex-col gap-4 pt-2 text-[16px] font-normal leading-[26px] text-text-primary">
-            @foreach (preg_split('/\R{2,}/', trim($article->content)) ?: [] as $paragraph)
-                <p>{{ $paragraph }}</p>
-            @endforeach
+        <div class="rich-content pt-2">
+            {!! \App\Support\RichText::toHtml($article->content) !!}
         </div>
     </article>
 @endsection
