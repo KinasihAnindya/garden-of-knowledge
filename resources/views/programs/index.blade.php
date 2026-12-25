@@ -31,6 +31,7 @@
                 @endphp
 
                 <button
+                    id="program-{{ $program->slug }}"
                     type="button"
                     data-program-card
                     data-program-name="{{ $program->name }}"

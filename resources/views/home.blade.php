@@ -15,7 +15,7 @@
 
             <div class="relative z-10 flex max-w-[760px] flex-col items-center gap-3 px-6 py-12 text-center">
                 <p class="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.06em] text-white/95">
-                    COMMUNITY GARDEN LIBRARY
+                    GARDEN LIBRARY
                 </p>
                 <h1 class="text-[28px] sm:text-[32px] font-bold leading-[36px] sm:leading-[40px] text-white">
                     Belajar, bertumbuh, dan berbagi bersama.
@@ -28,7 +28,7 @@
                         href="{{ route('programs.index') }}"
                         class="inline-flex h-[48px] items-center justify-center rounded-full bg-accent px-6 text-[14px] font-semibold leading-[20px] text-text-primary transition-colors hover:bg-accent-hover"
                     >
-                        Daftar English Club
+                        Daftar Program
                     </a>
                     <a
                         href="{{ route('books.index') }}"
@@ -108,10 +108,10 @@
 
                             <div class="pt-1 mt-auto">
                                 <a
-                                    href="{{ route('programs.show', $program) }}"
+                                    href="{{ route('programs.index').'#program-'.$program->slug }}"
                                     class="inline-flex h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold leading-[20px] text-white transition-colors hover:bg-brand-hover"
                                 >
-                                    Lihat Detail
+                                    Lihat Program
                                 </a>
                             </div>
                         </div>
