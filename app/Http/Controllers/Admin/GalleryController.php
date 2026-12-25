@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
 use App\Models\Program;
+use App\Support\UploadedImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class GalleryController extends Controller
@@ -44,8 +44,7 @@ class GalleryController extends Controller
         $validated = $this->validateGalleryItem($request);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('gallery', 'public');
-            $validated['image_url'] = asset('storage/'.$path);
+            $validated['image_url'] = UploadedImage::toDataUrl($request->file('image'), 1200);
         }
 
         unset($validated['image'], $validated['remove_image']);
@@ -71,12 +70,11 @@ class GalleryController extends Controller
         $validated = $this->validateGalleryItem($request);
 
         if ($request->boolean('remove_image')) {
-            $this->deleteOldLocalImage($galleryItem->image_url);
+            UploadedImage::deleteIfLocal($galleryItem->image_url, 'gallery');
             $validated['image_url'] = null;
         } elseif ($request->hasFile('image')) {
-            $this->deleteOldLocalImage($galleryItem->image_url);
-            $path = $request->file('image')->store('gallery', 'public');
-            $validated['image_url'] = asset('storage/'.$path);
+            UploadedImage::deleteIfLocal($galleryItem->image_url, 'gallery');
+            $validated['image_url'] = UploadedImage::toDataUrl($request->file('image'), 1200);
         }
 
         unset($validated['image'], $validated['remove_image']);
@@ -91,7 +89,7 @@ class GalleryController extends Controller
 
     public function destroy(GalleryItem $galleryItem): RedirectResponse
     {
-        $this->deleteOldLocalImage($galleryItem->image_url);
+        UploadedImage::deleteIfLocal($galleryItem->image_url, 'gallery');
         $galleryItem->delete();
 
         return redirect()
@@ -114,25 +112,5 @@ class GalleryController extends Controller
             'card_tone' => ['required', Rule::in(['sage', 'yellow', 'peach'])],
             'sort_order' => ['required', 'integer', 'min:0', 'max:999'],
         ]);
-    }
-
-    private function deleteOldLocalImage(?string $url): void
-    {
-        if (! $url) {
-            return;
-        }
-
-        $prefix = '/storage/gallery/';
-        $urlPath = parse_url($url, PHP_URL_PATH);
-
-        if (! is_string($urlPath) || ! str_starts_with($urlPath, $prefix)) {
-            return;
-        }
-
-        $filename = basename($urlPath);
-
-        if ($filename !== '' && $filename !== '.' && $filename !== '..') {
-            Storage::disk('public')->delete('gallery/'.$filename);
-        }
     }
 }

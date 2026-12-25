@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contributor;
+use App\Support\UploadedImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ContributorController extends Controller
@@ -66,8 +66,7 @@ class ContributorController extends Controller
         $validated = $this->validateContributor($request);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('contributors', 'public');
-            $validated['photo_url'] = asset('storage/'.$path);
+            $validated['photo_url'] = UploadedImage::toDataUrl($request->file('photo'), 800);
         }
 
         unset($validated['photo'], $validated['remove_photo']);
@@ -92,12 +91,11 @@ class ContributorController extends Controller
         $validated = $this->validateContributor($request);
 
         if ($request->boolean('remove_photo')) {
-            $this->deleteOldLocalPhoto($contributor->photo_url);
+            UploadedImage::deleteIfLocal($contributor->photo_url, 'contributors');
             $validated['photo_url'] = null;
         } elseif ($request->hasFile('photo')) {
-            $this->deleteOldLocalPhoto($contributor->photo_url);
-            $path = $request->file('photo')->store('contributors', 'public');
-            $validated['photo_url'] = asset('storage/'.$path);
+            UploadedImage::deleteIfLocal($contributor->photo_url, 'contributors');
+            $validated['photo_url'] = UploadedImage::toDataUrl($request->file('photo'), 800);
         }
 
         unset($validated['photo'], $validated['remove_photo']);
@@ -111,7 +109,7 @@ class ContributorController extends Controller
 
     public function destroy(Contributor $contributor): RedirectResponse
     {
-        $this->deleteOldLocalPhoto($contributor->photo_url);
+        UploadedImage::deleteIfLocal($contributor->photo_url, 'contributors');
         $contributor->delete();
 
         return redirect()
@@ -134,25 +132,5 @@ class ContributorController extends Controller
             'card_tone' => ['required', Rule::in(['sage', 'yellow', 'peach'])],
             'sort_order' => ['required', 'integer', 'min:0', 'max:999'],
         ]);
-    }
-
-    private function deleteOldLocalPhoto(?string $url): void
-    {
-        if (! $url) {
-            return;
-        }
-
-        $prefix = '/storage/contributors/';
-        $urlPath = parse_url($url, PHP_URL_PATH);
-
-        if (! is_string($urlPath) || ! str_starts_with($urlPath, $prefix)) {
-            return;
-        }
-
-        $filename = basename($urlPath);
-
-        if ($filename !== '' && $filename !== '.' && $filename !== '..') {
-            Storage::disk('public')->delete('contributors/'.$filename);
-        }
     }
 }

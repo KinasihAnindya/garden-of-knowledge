@@ -145,11 +145,14 @@ class AdminPanelTest extends TestCase
             'group' => 'Three Founders',
             'role' => 'Co-Founder',
             'bio' => 'Penggerak literasi di Jember.',
+            'photo' => UploadedFile::fake()->image('raka.webp', 600, 600),
             'card_tone' => 'sage',
             'sort_order' => 1,
         ])->assertRedirect(route('admin.contributors.index'));
 
         $contributor = Contributor::query()->where('name', 'Raka Santoso')->firstOrFail();
+        $this->assertNotNull($contributor->photo_url);
+        $this->assertStringStartsWith('data:image/', $contributor->photo_url);
 
         $this->get(route('about'))
             ->assertOk()
@@ -158,7 +161,8 @@ class AdminPanelTest extends TestCase
 
         $this->get(route('contributors'))
             ->assertOk()
-            ->assertSee('Raka Santoso');
+            ->assertSee('Raka Santoso')
+            ->assertSee($contributor->photo_url, false);
 
         $this->actingAs($admin)
             ->get(route('admin.contributors.index', ['q' => 'Raka', 'grup' => 'Three Founders']))
@@ -199,8 +203,6 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_manage_about_banner_image_via_upload_and_remove(): void
     {
-        Storage::fake('public');
-
         $admin = User::factory()->create();
 
         $this->actingAs($admin)
@@ -228,8 +230,7 @@ class AdminPanelTest extends TestCase
 
         $storedUrl = SiteSetting::getValue(SiteSetting::ABOUT_BANNER_IMAGE_URL);
         $this->assertNotNull($storedUrl);
-        $storedFilename = basename((string) parse_url($storedUrl, PHP_URL_PATH));
-        Storage::disk('public')->assertExists('about/'.$storedFilename);
+        $this->assertStringStartsWith('data:image/', $storedUrl);
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
@@ -248,7 +249,6 @@ class AdminPanelTest extends TestCase
             ->assertRedirect(route('admin.about.edit'))
             ->assertSessionHas('status', 'Gambar banner Tentang Kami berhasil dihapus.');
 
-        Storage::disk('public')->assertMissing('about/'.$storedFilename);
         $this->assertNull(SiteSetting::getValue(SiteSetting::ABOUT_BANNER_IMAGE_URL));
 
         $this->get(route('about'))
@@ -270,8 +270,6 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_update_programs_page_content_and_cover_image(): void
     {
-        Storage::fake('public');
-
         $admin = User::factory()->create();
 
         $this->actingAs($admin)
@@ -306,8 +304,7 @@ class AdminPanelTest extends TestCase
 
         $program = Program::query()->where('name', 'Kelas Kreatif')->firstOrFail();
         $this->assertNotNull($program->image_url);
-        $storedFilename = basename((string) parse_url($program->image_url, PHP_URL_PATH));
-        Storage::disk('public')->assertExists('programs/'.$storedFilename);
+        $this->assertStringStartsWith('data:image/', $program->image_url);
 
         $this->get(route('programs.index'))
             ->assertOk()
@@ -327,7 +324,6 @@ class AdminPanelTest extends TestCase
             ])
             ->assertRedirect(route('admin.programs.index'));
 
-        Storage::disk('public')->assertMissing('programs/'.$storedFilename);
         $this->assertNull($program->fresh()->image_url);
     }
 }

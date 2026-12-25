@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Program;
 use App\Models\SiteSetting;
+use App\Support\UploadedImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -70,8 +70,7 @@ class ProgramController extends Controller
         $validated = $this->validateProgram($request);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('programs', 'public');
-            $validated['image_url'] = asset('storage/'.$path);
+            $validated['image_url'] = UploadedImage::toDataUrl($request->file('image'), 1200);
         }
 
         unset($validated['image'], $validated['remove_image']);
@@ -110,12 +109,11 @@ class ProgramController extends Controller
         $currentImageUrl = $program->image_url;
 
         if ($request->boolean('remove_image')) {
-            $this->deleteOldLocalImage($currentImageUrl);
+            UploadedImage::deleteIfLocal($currentImageUrl, 'programs');
             $validated['image_url'] = null;
         } elseif ($request->hasFile('image')) {
-            $this->deleteOldLocalImage($currentImageUrl);
-            $path = $request->file('image')->store('programs', 'public');
-            $validated['image_url'] = asset('storage/'.$path);
+            UploadedImage::deleteIfLocal($currentImageUrl, 'programs');
+            $validated['image_url'] = UploadedImage::toDataUrl($request->file('image'), 1200);
         }
 
         unset($validated['image'], $validated['remove_image']);
@@ -132,7 +130,7 @@ class ProgramController extends Controller
 
     public function destroy(Program $program): RedirectResponse
     {
-        $this->deleteOldLocalImage($program->image_url);
+        UploadedImage::deleteIfLocal($program->image_url, 'programs');
         $program->delete();
 
         return redirect()
@@ -159,25 +157,5 @@ class ProgramController extends Controller
             'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:999'],
         ]);
-    }
-
-    private function deleteOldLocalImage(?string $url): void
-    {
-        if (! $url) {
-            return;
-        }
-
-        $prefix = '/storage/programs/';
-        $urlPath = parse_url($url, PHP_URL_PATH);
-
-        if (! is_string($urlPath) || ! str_starts_with($urlPath, $prefix)) {
-            return;
-        }
-
-        $filename = basename($urlPath);
-
-        if ($filename !== '' && $filename !== '.' && $filename !== '..') {
-            Storage::disk('public')->delete('programs/'.$filename);
-        }
     }
 }
