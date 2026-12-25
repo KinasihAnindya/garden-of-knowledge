@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="flex flex-1 flex-col justify-center gap-3 p-6 pt-2 md:p-8">
-                        @if ($program->age_range || $program->schedule_label)
+                        @if ($program->age_range || $program->schedule_label || ($program->quota_confirmed && $program->quota_label))
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($program->age_range)
                                     <span class="inline-flex items-center rounded-full bg-surface/80 px-3 py-1 text-[12px] font-semibold text-brand">
@@ -77,6 +77,11 @@
                                 @if ($program->schedule_label)
                                     <span class="inline-flex items-center rounded-full bg-surface/80 px-3 py-1 text-[12px] font-semibold text-text-secondary">
                                         {{ $program->schedule_label }}
+                                    </span>
+                                @endif
+                                @if ($program->quota_confirmed && $program->quota_label)
+                                    <span class="inline-flex items-center rounded-full bg-surface/80 px-3 py-1 text-[12px] font-semibold text-text-secondary">
+                                        Kuota: {{ $program->quota_label }}
                                     </span>
                                 @endif
                             </div>

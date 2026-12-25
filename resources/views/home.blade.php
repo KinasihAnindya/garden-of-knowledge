@@ -54,27 +54,67 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 @forelse ($featuredPrograms as $program)
-                    <article class="flex flex-col justify-between gap-4 rounded-[12px] bg-brand p-6 sm:flex-row sm:items-center">
-                        <div class="flex flex-col gap-1">
-                            <h3 class="text-[20px] font-semibold leading-[28px] text-white">
-                                {{ $program->name }}
-                            </h3>
-                            <p class="text-[14px] font-normal leading-[22px] text-white/90">
-                                {{ $program->schedule_label ?: 'Jadwal menyesuaikan' }}
-                                @if ($program->quota_confirmed && $program->quota_label)
-                                    &nbsp;·&nbsp; Kuota: {{ $program->quota_label }}
-                                @endif
-                            </p>
+                    @php
+                        $coverImageUrl = $program->image_url ?: $program->galleryItems->firstWhere('image_url', '!=', null)?->image_url;
+                        $shortSummary = $program->summary ?: \Illuminate\Support\Str::limit((string) $program->description, 120);
+                    @endphp
+                    <article class="flex flex-col gap-4 rounded-[12px] p-5 {{ $program->cardBgClass() }}">
+                        <div class="flex h-[180px] w-full items-center justify-center overflow-hidden rounded-[10px] bg-surface">
+                            @if ($coverImageUrl)
+                                <img
+                                    src="{{ $coverImageUrl }}"
+                                    alt="{{ $program->name }}"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <span class="text-[13px] font-semibold text-text-secondary">
+                                    Foto program
+                                </span>
+                            @endif
                         </div>
 
-                        <a
-                            href="{{ route('programs.show', $program) }}"
-                            class="inline-flex h-[48px] shrink-0 items-center justify-center rounded-full bg-white px-6 text-[14px] font-semibold leading-[20px] text-brand transition-colors hover:bg-brand-soft"
-                        >
-                            Lihat Detail
-                        </a>
+                        <div class="flex flex-1 flex-col gap-2.5">
+                            @if ($program->age_range || $program->schedule_label || ($program->quota_confirmed && $program->quota_label))
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @if ($program->age_range)
+                                        <span class="inline-flex items-center rounded-full bg-surface/85 px-3 py-1 text-[12px] font-semibold text-brand">
+                                            Usia {{ $program->age_range }}
+                                        </span>
+                                    @endif
+                                    @if ($program->schedule_label)
+                                        <span class="inline-flex items-center rounded-full bg-surface/85 px-3 py-1 text-[12px] font-semibold text-text-secondary">
+                                            {{ $program->schedule_label }}
+                                        </span>
+                                    @endif
+                                    @if ($program->quota_confirmed && $program->quota_label)
+                                        <span class="inline-flex items-center rounded-full bg-surface/85 px-3 py-1 text-[12px] font-semibold text-text-secondary">
+                                            Kuota: {{ $program->quota_label }}
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
+
+                            <h3 class="text-[20px] font-semibold leading-[28px] text-brand">
+                                {{ $program->name }}
+                            </h3>
+
+                            @if ($shortSummary)
+                                <p class="text-[14px] font-normal leading-[22px] text-text-secondary line-clamp-2">
+                                    {{ $shortSummary }}
+                                </p>
+                            @endif
+
+                            <div class="pt-1 mt-auto">
+                                <a
+                                    href="{{ route('programs.show', $program) }}"
+                                    class="inline-flex h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold leading-[20px] text-white transition-colors hover:bg-brand-hover"
+                                >
+                                    Lihat Detail
+                                </a>
+                            </div>
+                        </div>
                     </article>
                 @empty
                     <div class="md:col-span-2 rounded-[12px] bg-brand-soft px-6 py-8 text-center">

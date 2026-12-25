@@ -14,6 +14,7 @@ class HomeController extends Controller
     {
         $featuredPrograms = Program::query()
             ->where('is_featured_schedule', true)
+            ->with(['galleryItems' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
