@@ -37,7 +37,8 @@ class ArticleController extends Controller
             })
             ->orderByDesc('published_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(6)
+            ->withQueryString();
 
         return view('articles.index', [
             'articles' => $articles,

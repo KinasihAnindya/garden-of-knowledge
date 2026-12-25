@@ -105,6 +105,12 @@
                     </article>
                 @endforeach
             </section>
+
+            @if ($articles->hasPages())
+                <div class="pt-2">
+                    {{ $articles->links() }}
+                </div>
+            @endif
         @endif
     </div>
 @endsection

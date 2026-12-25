@@ -194,4 +194,36 @@ class WebsiteTest extends TestCase
             ->assertSee('Halaman tidak ditemukan')
             ->assertSee('Kembali ke Beranda');
     }
+
+    public function test_articles_index_paginates_six_per_page_and_home_shows_three_latest(): void
+    {
+        foreach (range(1, 8) as $i) {
+            Article::factory()->create([
+                'title' => sprintf('Artikel Uji %02d', $i),
+                'slug' => sprintf('artikel-uji-%02d', $i),
+                'is_published' => true,
+                'published_at' => now()->subDays(10 - $i),
+            ]);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Artikel Uji 08')
+            ->assertSee('Artikel Uji 07')
+            ->assertSee('Artikel Uji 06')
+            ->assertDontSee('Artikel Uji 05');
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('Artikel Uji 08')
+            ->assertSee('Artikel Uji 03')
+            ->assertDontSee('Artikel Uji 02')
+            ->assertSee('?page=2', false);
+
+        $this->get(route('articles.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Artikel Uji 02')
+            ->assertSee('Artikel Uji 01')
+            ->assertDontSee('Artikel Uji 08');
+    }
 }
