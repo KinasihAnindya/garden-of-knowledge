@@ -42,7 +42,7 @@ class WebsiteTest extends TestCase
         $response->assertSee('English Club 9–12 tahun');
         $response->assertSee('Minggu · 10.00–11.00');
         $response->assertSee('Artikel terbaru');
-        $response->assertSee('images/hero-garden.png', false);
+        $response->assertSee('images/hero-garden.webp', false);
         $response->assertSee('images/logo-mark.svg', false);
         $response->assertDontSee('EARLY LEARNERS');
         $response->assertDontSee('YOUNG LEARNERS');

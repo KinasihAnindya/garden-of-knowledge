@@ -2,13 +2,21 @@
 
 @section('title', 'Garden of Knowledge · Belajar, bertumbuh, dan berbagi bersama.')
 
+@push('head')
+    <link rel="preload" as="image" href="{{ asset('images/hero-garden.webp') }}" fetchpriority="high">
+@endpush
+
 @section('content')
     <div class="mx-auto flex w-full max-w-[1152px] flex-col gap-8 px-6 py-8 xl:px-0">
         {{-- Hero Section --}}
         <section class="relative flex min-h-[380px] md:min-h-[405px] w-full items-center justify-center overflow-hidden rounded-[12px]">
             <img
-                src="{{ asset('images/hero-garden.png') }}"
+                src="{{ asset('images/hero-garden.webp') }}"
                 alt="Garden of Knowledge library facade"
+                width="960"
+                height="720"
+                fetchpriority="high"
+                decoding="async"
                 class="absolute inset-0 h-full w-full object-cover object-center"
             >
             <div class="absolute inset-0 bg-[#1a2218]/65"></div>
@@ -66,6 +74,8 @@
                                 <img
                                     src="{{ $coverImageUrl }}"
                                     alt="{{ $program->name }}"
+                                    loading="lazy"
+                                    decoding="async"
                                     class="h-full w-full object-cover"
                                 >
                             @else
@@ -151,6 +161,8 @@
                                 <img
                                     src="{{ $article->cover_image_url }}"
                                     alt="{{ $article->title }}"
+                                    loading="lazy"
+                                    decoding="async"
                                     class="h-full w-full object-cover"
                                 >
                             @else

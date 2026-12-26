@@ -12,18 +12,21 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Middleware\SetPublicCacheHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/tentang-kami', [HomeController::class, 'about'])->name('about');
-Route::get('/program', [ProgramController::class, 'index'])->name('programs.index');
-Route::get('/program/{program}', [ProgramController::class, 'show'])->name('programs.show');
-Route::get('/perpustakaan', [BookController::class, 'index'])->name('books.index');
-Route::get('/info-kunjungan', [HomeController::class, 'visitInfo'])->name('visit.info');
-Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
-Route::get('/artikel/{article}', [ArticleController::class, 'show'])->name('articles.show');
-Route::get('/kontributor', [HomeController::class, 'contributors'])->name('contributors');
-Route::get('/donasi', [HomeController::class, 'contributors'])->name('donations');
+Route::middleware(SetPublicCacheHeaders::class)->group(function (): void {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/tentang-kami', [HomeController::class, 'about'])->name('about');
+    Route::get('/program', [ProgramController::class, 'index'])->name('programs.index');
+    Route::get('/program/{program}', [ProgramController::class, 'show'])->name('programs.show');
+    Route::get('/perpustakaan', [BookController::class, 'index'])->name('books.index');
+    Route::get('/info-kunjungan', [HomeController::class, 'visitInfo'])->name('visit.info');
+    Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
+    Route::get('/artikel/{article}', [ArticleController::class, 'show'])->name('articles.show');
+    Route::get('/kontributor', [HomeController::class, 'contributors'])->name('contributors');
+    Route::get('/donasi', [HomeController::class, 'contributors'])->name('donations');
+});
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
